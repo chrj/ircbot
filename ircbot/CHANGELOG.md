@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1](https://github.com/chrj/ircbot/compare/v0.8.0...v0.8.1) - 2026-12-21
+
+### Other
+
+- *(deps)* bump rusqlite from 0.43.0 to 0.44.0 ([#236](https://github.com/chrj/ircbot/pull/236))
+
 ## [0.8.0](https://github.com/chrj/ircbot/compare/v0.7.0...v0.8.0) - 2026-12-01
 
 ### Fixed
