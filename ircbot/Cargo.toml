@@ -58,7 +58,7 @@ serde_json = { version = "1", optional = true }
 # `test-util` lets the SASL tests run the registration timeout on a paused
 # clock instead of waiting REGISTRATION_TIMEOUT in real time.
 tokio = { version = "1", features = ["full", "test-util"] }
-testcontainers = "0.28"
+testcontainers = "0.29"
 irc = { version = "1", default-features = false }
 trybuild = "1.0"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
