@@ -70,7 +70,7 @@ async fn start_ngircd() -> (testcontainers::ContainerAsync<GenericImage>, u16) {
         // Inject our custom config to override the default one shipped in the image.
         .with_copy_to(
             "/opt/ngircd/etc/ngircd.conf",
-            CopyDataSource::Data(NGIRCD_CONF.to_vec()),
+            CopyDataSource::Data(NGIRCD_CONF.into()),
         )
         .start()
         .await
