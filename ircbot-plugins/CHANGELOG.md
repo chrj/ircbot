@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
 ## [0.8.0](https://github.com/chrj/ircbot/compare/ircbot-plugins-v0.7.0...ircbot-plugins-v0.8.0) - 2026-12-01
 
 ### Fixed
