@@ -294,4 +294,41 @@ mod tls_tests {
             "NICK tester"
         );
     }
+    /// Given a server that supports X25519 and X25519MLKEM768, when the client
+    /// connects, then the connection uses the post-quantum key exchange.
+    #[cfg(feature = "tls-post-quantum")]
+    #[tokio::test]
+    async fn uses_a_post_quantum_key_exchange() {
+        use tokio_rustls::rustls::{crypto::aws_lc_rs, NamedGroup};
+
+        let cert = self_signed();
+        let provider = Arc::new(aws_lc_rs::default_provider());
+        let config = ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .expect("default protocol versions should be supported")
+            .with_no_client_auth()
+            .with_single_cert(cert.chain, cert.key)
+            .expect("generated certificate and key should form a usable pair");
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap().to_string();
+
+        let accept = async {
+            let (socket, _) = listener.accept().await.expect("accept failed");
+            TlsAcceptor::from(Arc::new(config))
+                .accept(socket)
+                .await
+                .expect("server-side TLS handshake failed")
+        };
+        let server = Server::tls(&addr)
+            .with_sni("localhost")
+            .with_extra_root_pem(cert.pem.into_bytes());
+        let (stream, state) = tokio::join!(accept, State::connect("tester", server, vec![]));
+
+        assert!(state.is_ok(), "the client should connect");
+        let group = stream.get_ref().1.negotiated_key_exchange_group();
+        assert_eq!(
+            group.map(|group| group.name()),
+            Some(NamedGroup::X25519MLKEM768)
+        );
+    }
 }

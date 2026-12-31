@@ -169,6 +169,21 @@ hostname when connecting by IP.
 development server on `localhost`, leaves the connection unauthenticated, and
 logs a warning on every connect.
 
+### Post-quantum key exchange
+
+An attacker can record traffic today and decrypt it later with a quantum computer.
+The optional `tls-post-quantum` feature adds the key exchange X25519MLKEM768, which
+protects a connection from that attack:
+
+```toml
+[dependencies]
+ircbot = { version = "0.8", features = ["tls-post-quantum"] }
+```
+
+The feature turns on `tls` and needs no change to the code of the bot. If a server
+does not support X25519MLKEM768, the connection uses a different key exchange. The
+feature uses the `aws-lc-rs` library in place of `ring`, so the build takes more time.
+
 ## Plugins
 
 A bot can use plugins. A plugin is a set of handlers with its own state, made

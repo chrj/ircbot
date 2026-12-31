@@ -444,7 +444,7 @@ mod connector {
         HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier,
     };
     use tokio_rustls::rustls::crypto::{
-        ring, verify_tls12_signature, verify_tls13_signature, CryptoProvider,
+        verify_tls12_signature, verify_tls13_signature, CryptoProvider,
     };
     use tokio_rustls::rustls::pki_types::pem::PemObject;
     use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime};
@@ -497,7 +497,7 @@ mod connector {
         /// supplied PEM is malformed, or if the client certificate and key are
         /// not a usable pair.
         pub(crate) fn connector(&self) -> Result<TlsConnector, BoxError> {
-            let provider = Arc::new(ring::default_provider());
+            let provider = Arc::new(crypto_provider());
 
             let builder = ClientConfig::builder_with_provider(Arc::clone(&provider))
                 .with_safe_default_protocol_versions()
@@ -621,6 +621,31 @@ mod connector {
             })?;
 
             Ok((chain, key))
+        }
+    }
+
+    /// The cryptography for a connection.
+    #[cfg(not(feature = "tls-post-quantum"))]
+    fn crypto_provider() -> CryptoProvider {
+        tokio_rustls::rustls::crypto::ring::default_provider()
+    }
+
+    /// The cryptography for a connection.
+    ///
+    /// The default order of the provider puts X25519MLKEM768 last. A server that
+    /// follows the order of the client then does not select it, so it is first here.
+    #[cfg(feature = "tls-post-quantum")]
+    fn crypto_provider() -> CryptoProvider {
+        use tokio_rustls::rustls::crypto::aws_lc_rs::{default_provider, kx_group};
+
+        CryptoProvider {
+            kx_groups: vec![
+                kx_group::X25519MLKEM768,
+                kx_group::X25519,
+                kx_group::SECP256R1,
+                kx_group::SECP384R1,
+            ],
+            ..default_provider()
         }
     }
 

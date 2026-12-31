@@ -12,6 +12,9 @@ categories = ["network-programming", "asynchronous"]
 [features]
 integration = []
 tls = ["dep:tokio-rustls", "dep:rustls-native-certs"]
+# TLS with the post-quantum key exchange X25519MLKEM768. The `ring` provider does
+# not have it, so this feature uses the `aws_lc_rs` provider.
+tls-post-quantum = ["tls", "tokio-rustls/aws-lc-rs"]
 # Persistence for bot data in one SQLite file (the `store` module).
 store = ["dep:rusqlite", "dep:serde", "dep:serde_json"]
 

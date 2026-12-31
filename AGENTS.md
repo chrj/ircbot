@@ -35,12 +35,15 @@ before considering any task complete:
 cargo fmt --all --check
 cargo test --workspace --exclude ircbot-plugins
 cargo test --workspace --features tls,store
+cargo test -p ircbot --features tls-post-quantum
 cargo clippy --workspace --exclude ircbot-plugins --all-targets -- -D warnings
 cargo clippy --workspace --all-targets --features tls,store -- -D warnings
+cargo clippy -p ircbot --all-targets --features tls-post-quantum -- -D warnings
 ```
 
 CI runs Test, Clippy and Docs two times: without features, and with `tls` and
-`store` (see [Dependencies](#dependencies)). The `integration` feature has its
+`store` (see [Dependencies](#dependencies)). Test and Clippy also run with
+`tls-post-quantum`, which selects a different crypto provider. The `integration` feature has its
 own CI job.
 
 CI also enforces:
@@ -330,6 +333,10 @@ This crate talks to a hostile network; treat all wire input as untrusted.
   provider rather than the default `aws_lc_rs`. `ring` builds without cmake and
   a C toolchain, which matters for a library whose users control their own build
   environment. Don't "tidy" this back to default features.
+- The `tls-post-quantum` feature selects the `aws_lc_rs` provider, because `ring`
+  does not have the key exchange X25519MLKEM768. It is a separate feature, so a bot
+  with `tls` alone does not build `aws-lc-rs`. `crypto_provider` in `server.rs`
+  makes the selection.
 - The crate never installs rustls' process-global `CryptoProvider`. Choosing one
   belongs to the application; a library that installs it behind the caller's back
   breaks an application that wanted a different provider. The provider is passed
