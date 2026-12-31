@@ -19,7 +19,7 @@ jobs:
       # Validate the PR title against the Conventional Commits spec. release-plz
       # squash-merges PRs using their title as the commit message, so the title
       # is what ends up driving changelog generation and version bumps.
-      - uses: amannn/action-semantic-pull-request@v6
+      - uses: amannn/action-semantic-pull-request@b0fd9c20aede61f407aa35cbbc880859a51ceac5 # v6.1.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -29,7 +29,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history so cargo-semver-checks can build the base branch as the
           # baseline to diff the public API against.
@@ -43,10 +43,10 @@ jobs:
       # unpinned pair silently drifts apart and breaks this job. This combination
       # is known good: nightly-2026-07-20 emits format v60, which
       # cargo-semver-checks 0.49.0 supports.
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           toolchain: nightly-2026-07-20
-      - uses: taiki-e/install-action@v2.91.7
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-semver-checks@0.49.0
       - name: Detect breaking API changes
